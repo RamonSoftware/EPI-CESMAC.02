@@ -8,7 +8,7 @@
 
 | Item | Link |
 | :--- | :--- |
-| Repositório público no GitHub | `https://github.com/<usuario>/EPI-CESMAC` |
+| Repositório público no GitHub | `https://github.com/RamonSoftware/EPI-CESMAC.02` |
 | Site publicado no Render | `https://ficha-epi-cesmac.onrender.com` |
 
 > Substitua os dois endereços acima pelos links reais após criar o repositório e publicar o serviço (passo a passo na seção [Publicação no Render](#publicação-no-render)).
@@ -187,7 +187,7 @@ O repositório já contém o [`Dockerfile`](Dockerfile) e o blueprint [`render.y
    git add .
    git commit -m "Sistema de Ficha de EPI - CESMAC"
    git branch -M main
-   git remote add origin https://github.com/<usuario>/EPI-CESMAC.git
+   git remote add origin https://github.com/RamonSoftware/EPI-CESMAC.02.git
    git push -u origin main
    ```
 2. No [Render](https://render.com), escolha **New + > Blueprint** (ou **New + > Web Service**) e conecte o repositório. O Render detecta o `Dockerfile` automaticamente.
