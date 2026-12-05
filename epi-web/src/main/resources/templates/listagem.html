@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fichas Cadastradas - Sistema de EPI</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+</head>
+<body>
+
+    <header>
+        <div class="header-container">
+            <a th:href="@{/}" class="brand">
+                <div class="brand-icon">
+                    <i class="bi bi-shield-check"></i>
+                </div>
+                <div>
+                    <div class="brand-title">Ficha EPI</div>
+                    <div class="brand-subtitle">Segurança do Trabalho</div>
+                </div>
+            </a>
+            <nav>
+                <a th:href="@{/}"><i class="bi bi-speedometer2"></i> Início</a>
+                <a th:href="@{/fichas}" class="active"><i class="bi bi-card-checklist"></i> Fichas</a>
+                <a th:href="@{/fichas/novo}"><i class="bi bi-plus-circle"></i> Nova Ficha</a>
+                <a th:href="@{/equipamentos}"><i class="bi bi-tools"></i> Equipamentos</a>
+                <a th:href="@{/colaboradores}"><i class="bi bi-people"></i> Colaboradores</a>
+                <a th:href="@{/cargos}"><i class="bi bi-person-workspace"></i> Cargos</a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <!-- Mensagem de Sucesso -->
+        <div th:if="${mensagemSucesso}" class="alert-success">
+            <div>
+                <i class="bi bi-check-circle-fill"></i>
+                <span th:text="${mensagemSucesso}"></span>
+            </div>
+            <button type="button" onclick="this.parentElement.remove()" style="background:none; border:none; color:inherit; cursor:pointer; font-size:1.1rem;">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+
+        <!-- Mensagem de Erro -->
+        <div th:if="${mensagemErro}" class="alert-error">
+            <div>
+                <i class="bi bi-exclamation-triangle-fill"></i>
+                <span th:text="${mensagemErro}"></span>
+            </div>
+            <button type="button" onclick="this.parentElement.remove()" style="background:none; border:none; color:inherit; cursor:pointer; font-size:1.1rem;">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+
+        <div class="page-header">
+            <div>
+                <h2 class="page-title">Fichas de EPI Cadastradas</h2>
+                <p class="page-subtitle">Listagem com JOIN relacional entre colaborador, cargo e equipamento</p>
+            </div>
+            <a th:href="@{/fichas/novo}" class="btn btn-primary">
+                <i class="bi bi-plus-lg"></i> Nova Ficha
+            </a>
+        </div>
+
+        <div class="card">
+            <!-- Barra de Filtros e Busca -->
+            <div class="card-header">
+                <form th:action="@{/fichas}" method="get" class="search-bar">
+                    <input type="text"
+                           id="filtroTabela"
+                           name="busca"
+                           th:value="${busca}"
+                           placeholder="Pesquisar por colaborador, cargo ou EPI..."
+                           class="search-input">
+                    <button type="submit" class="btn btn-secondary btn-sm" title="Buscar no Banco">
+                        <i class="bi bi-search"></i>
+                    </button>
+                    <a th:if="${busca != null and !busca.isEmpty()}" th:href="@{/fichas}" class="btn btn-secondary btn-sm" title="Limpar Filtro">
+                        <i class="bi bi-x-circle"></i> Limpar
+                    </a>
+                </form>
+                <span style="font-size: 0.85rem; color: #64748b;">
+                    Total: <strong th:text="${#lists.size(fichas)}">0</strong> registro(s)
+                </span>
+            </div>
+
+            <div class="table-responsive">
+                <table id="tabelaFichas">
+                    <thead>
+                        <tr>
+                            <th># ID</th>
+                            <th>Colaborador</th>
+                            <th>Cargo</th>
+                            <th>Equipamento</th>
+                            <th>Data Entrega</th>
+                            <th>Validade</th>
+                            <th>Status</th>
+                            <th style="text-align: right;">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="ficha : ${fichas}">
+                            <td><strong th:text="'#' + ${ficha.id}"></strong></td>
+                            <td style="font-weight: 500;" th:text="${ficha.colaboradorNome}"></td>
+                            <td th:text="${ficha.cargoNome}"></td>
+                            <td th:text="${ficha.equipamentoNome}"></td>
+                            <td th:text="${ficha.dataEntregaFormatada}"></td>
+                            <td th:text="${ficha.validadeFormatada}"></td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${ficha.statusClasseCss}"
+                                      th:text="${ficha.statusDescricao}">
+                                </span>
+                            </td>
+                            <td>
+                                <div class="actions-cell" style="justify-content: flex-end;">
+                                    <a th:href="@{/fichas/detalhes/{id}(id=${ficha.id})}" class="btn btn-secondary btn-sm" title="Visualizar Detalhes">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <a th:href="@{/fichas/editar/{id}(id=${ficha.id})}" class="btn btn-secondary btn-sm" title="Editar Ficha (UPDATE)">
+                                        <i class="bi bi-pencil-square" style="color: #2563eb;"></i>
+                                    </a>
+                                    <form th:action="@{/fichas/excluir/{id}(id=${ficha.id})}" method="post" style="display: inline;"
+                                          th:onsubmit="return confirmarExclusao([[${ficha.colaboradorNome}]])">
+                                        <button type="submit" class="btn btn-secondary btn-sm" title="Excluir Ficha (DELETE)">
+                                            <i class="bi bi-trash3" style="color: #ef4444;"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(fichas)}">
+                            <td colspan="8" style="text-align: center; padding: 3rem; color: #94a3b8;">
+                                <i class="bi bi-inbox" style="font-size: 2.5rem; display: block; margin-bottom: 0.75rem;"></i>
+                                Nenhuma ficha encontrada. Clique em "Nova Ficha" para cadastrar.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>Sistema de Controle de Fichas de EPI</p>
+    </footer>
+
+    <script th:src="@{/js/script.js}"></script>
+</body>
+</html>

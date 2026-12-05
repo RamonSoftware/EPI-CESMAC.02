@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${modo == 'editar' ? 'Editar Ficha - Sistema de EPI' : 'Nova Ficha - Sistema de EPI'}">Ficha EPI - Formulário</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+</head>
+<body>
+
+    <header>
+        <div class="header-container">
+            <a th:href="@{/}" class="brand">
+                <div class="brand-icon">
+                    <i class="bi bi-shield-check"></i>
+                </div>
+                <div>
+                    <div class="brand-title">Ficha EPI</div>
+                    <div class="brand-subtitle">Segurança do Trabalho</div>
+                </div>
+            </a>
+            <nav>
+                <a th:href="@{/}"><i class="bi bi-speedometer2"></i> Início</a>
+                <a th:href="@{/fichas}"><i class="bi bi-card-checklist"></i> Fichas</a>
+                <a th:href="@{/fichas/novo}" th:classappend="${modo != 'editar' ? 'active' : ''}"><i class="bi bi-plus-circle"></i> Nova Ficha</a>
+                <a th:href="@{/equipamentos}"><i class="bi bi-tools"></i> Equipamentos</a>
+                <a th:href="@{/colaboradores}"><i class="bi bi-people"></i> Colaboradores</a>
+                <a th:href="@{/cargos}"><i class="bi bi-person-workspace"></i> Cargos</a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <div class="page-header" style="max-width: 580px; margin: 0 auto 1rem auto;">
+            <div>
+                <h2 class="page-title" style="font-size:1.3rem;" th:text="${modo == 'editar' ? 'Editar Ficha de EPI' : 'Cadastrar Nova Ficha'}">Formulário</h2>
+                <p class="page-subtitle" style="font-size:0.85rem;" th:text="${modo == 'editar' ? 'Atualize as informações vinculadas ao colaborador e equipamento' : 'Selecione o colaborador e o equipamento para emitir a ficha'}">Descrição</p>
+            </div>
+            <a th:href="@{/fichas}" class="btn btn-secondary">
+                <i class="bi bi-arrow-left"></i> Voltar
+            </a>
+        </div>
+
+        <div th:if="${mensagemErro}" class="alert-error" style="max-width: 580px; margin: 0 auto 1rem auto;">
+            <div>
+                <i class="bi bi-exclamation-triangle-fill"></i>
+                <span th:text="${mensagemErro}"></span>
+            </div>
+            <button type="button" onclick="this.parentElement.remove()" style="background:none; border:none; color:inherit; cursor:pointer;">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+
+        <div class="form-card">
+            <form th:action="${modo == 'editar'} ? @{/fichas/atualizar/{id}(id=${ficha.id})} : @{/fichas}"
+                  th:object="${ficha}"
+                  method="post"
+                  onsubmit="return confirmarEnvio()">
+
+                <input type="hidden" th:field="*{id}" th:if="${modo == 'editar'}">
+
+                <div class="form-grid">
+                    <!-- 1. Select de Colaborador (FK colaborador_id) -->
+                    <div class="form-group form-group-full">
+                        <label for="colaboradorId"><i class="bi bi-person"></i> Colaborador *</label>
+                        <select id="colaboradorId" th:field="*{colaboradorId}" class="form-control" required>
+                            <option value="">-- Selecione o Colaborador --</option>
+                            <option th:each="c : ${colaboradores}"
+                                    th:value="${c.id}"
+                                    th:text="${c.nome + ' (' + c.cargoNome + ' • ' + c.matricula + ')'}">
+                            </option>
+                        </select>
+                    </div>
+
+                    <!-- 2. Select de Equipamento (FK equipamento_id + validade padrão) -->
+                    <div class="form-group form-group-full">
+                        <label for="equipamentoId"><i class="bi bi-shield"></i> Equipamento de Proteção (EPI) *</label>
+                        <select id="equipamentoId" th:field="*{equipamentoId}" class="form-control" required>
+                            <option value="" data-validade-meses="0">-- Selecione o EPI --</option>
+                            <option th:each="epi : ${equipamentos}"
+                                    th:value="${epi.id}"
+                                    th:attr="data-validade-meses=${epi.validadePadraoMeses}"
+                                    th:text="${epi.nome + ' [' + epi.norma + ' • Validade padrão: ' + epi.validadePadraoMeses + ' meses]'}">
+                            </option>
+                        </select>
+                    </div>
+
+                    <!-- 3. DatePicker: Data de Entrega -->
+                    <div class="form-group">
+                        <label for="dataEntrega"><i class="bi bi-calendar-event"></i> Data de Entrega *</label>
+                        <div style="position: relative;">
+                            <input type="text"
+                                   id="dataEntrega"
+                                   th:field="*{dataEntrega}"
+                                   class="form-control datepicker"
+                                   placeholder="dd/mm/aaaa"
+                                   required
+                                   autocomplete="off">
+                            <i class="bi bi-calendar3" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: #64748b; pointer-events: none;"></i>
+                        </div>
+                    </div>
+
+                    <!-- 4. DatePicker: Validade / Troca Prevista -->
+                    <div class="form-group">
+                        <label for="validade"><i class="bi bi-calendar-check"></i> Validade / Troca Prevista *</label>
+                        <div style="position: relative;">
+                            <input type="text"
+                                   id="validade"
+                                   th:field="*{validade}"
+                                   class="form-control datepicker"
+                                   placeholder="dd/mm/aaaa"
+                                   required
+                                   autocomplete="off">
+                            <i class="bi bi-calendar3" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: #64748b; pointer-events: none;"></i>
+                        </div>
+                    </div>
+
+                    <!-- 5. Informação de Status Calculado -->
+                    <div class="form-group form-group-full">
+                        <label><i class="bi bi-toggle-on"></i> Status da Ficha</label>
+                        <div style="padding: 0.65rem 0.85rem; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; font-size: 0.875rem; color: #475569; display: flex; justify-content: space-between; align-items: center;">
+                            <span>Calculado automaticamente pela data de validade (<strong>Ativo</strong> se validade &ge; hoje; senão <strong>Vencido</strong>).</span>
+                            <span th:if="${modo == 'editar' and ficha.validade != null}"
+                                  class="badge"
+                                  th:classappend="${ficha.statusClasseCss}"
+                                  th:text="${ficha.statusDescricao}">
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <a th:href="@{/fichas}" class="btn btn-secondary">
+                        <i class="bi bi-x-circle"></i> Cancelar
+                    </a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check2-circle"></i>
+                        <span th:text="${modo == 'editar' ? 'Atualizar Ficha' : 'Salvar Ficha'}">Salvar</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <footer>
+        <p>Sistema de Controle de Fichas de EPI</p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/pt.js"></script>
+    <script th:src="@{/js/script.js}"></script>
+</body>
+</html>

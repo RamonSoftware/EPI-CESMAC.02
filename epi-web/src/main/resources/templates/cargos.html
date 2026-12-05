@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cargos - Sistema de EPI</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+</head>
+<body>
+
+    <header>
+        <div class="header-container">
+            <a th:href="@{/}" class="brand">
+                <div class="brand-icon">
+                    <i class="bi bi-shield-check"></i>
+                </div>
+                <div>
+                    <div class="brand-title">Ficha EPI</div>
+                    <div class="brand-subtitle">Segurança do Trabalho</div>
+                </div>
+            </a>
+            <nav>
+                <a th:href="@{/}"><i class="bi bi-speedometer2"></i> Início</a>
+                <a th:href="@{/fichas}"><i class="bi bi-card-checklist"></i> Fichas</a>
+                <a th:href="@{/fichas/novo}"><i class="bi bi-plus-circle"></i> Nova Ficha</a>
+                <a th:href="@{/equipamentos}"><i class="bi bi-tools"></i> Equipamentos</a>
+                <a th:href="@{/colaboradores}"><i class="bi bi-people"></i> Colaboradores</a>
+                <a th:href="@{/cargos}" class="active"><i class="bi bi-person-workspace"></i> Cargos</a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <!-- Mensagem de Sucesso -->
+        <div th:if="${mensagemSucesso}" class="alert-success">
+            <div>
+                <i class="bi bi-check-circle-fill"></i>
+                <span th:text="${mensagemSucesso}"></span>
+            </div>
+            <button type="button" onclick="this.parentElement.remove()" style="background:none; border:none; color:inherit; cursor:pointer;">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+
+        <!-- Mensagem de Erro -->
+        <div th:if="${mensagemErro}" class="alert-error">
+            <div>
+                <i class="bi bi-exclamation-triangle-fill"></i>
+                <span th:text="${mensagemErro}"></span>
+            </div>
+            <button type="button" onclick="this.parentElement.remove()" style="background:none; border:none; color:inherit; cursor:pointer;">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+
+        <div class="page-header">
+            <div>
+                <h2 class="page-title">Banco de Cargos e Funções</h2>
+                <p class="page-subtitle">Tabela <code>cargo</code>: cadastro, consulta, edição e remoção de cargos e departamentos</p>
+            </div>
+        </div>
+
+        <!-- Card de Detalhes do Cargo -->
+        <div th:if="${cargoDetalhe != null}" class="detail-card" style="max-width: 100%; margin-bottom: 2rem;">
+            <div class="detail-header" style="padding: 1.5rem 2rem;">
+                <div>
+                    <span style="font-size: 0.85rem; color: #94a3b8; font-weight: 600;" th:text="'CARGO #' + ${cargoDetalhe.id}">#1</span>
+                    <h3 th:text="${cargoDetalhe.nome}">Cargo</h3>
+                </div>
+                <span class="badge" style="background: #eff6ff; color: #1d4ed8;" th:text="${cargoDetalhe.departamento}">Departamento</span>
+            </div>
+            <div class="detail-footer">
+                <a th:href="@{/cargos}" class="btn btn-secondary btn-sm"><i class="bi bi-x-circle"></i> Fechar Detalhes</a>
+                <a th:href="@{/cargos/editar/{id}(id=${cargoDetalhe.id})}" class="btn btn-primary btn-sm"><i class="bi bi-pencil-square"></i> Editar Cargo</a>
+            </div>
+        </div>
+
+        <!-- Formulário para cadastrar/editar cargos no banco -->
+        <div class="card" style="margin-bottom: 2rem;">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="bi bi-briefcase-fill"></i>
+                    <span th:text="${modo == 'editar' ? 'Editar Cargo #' + cargoForm.id : 'Adicionar Cargo no Banco'}">Adicionar Cargo</span>
+                </h3>
+                <a th:if="${modo == 'editar'}" th:href="@{/cargos}" class="btn btn-secondary btn-sm">
+                    <i class="bi bi-x-circle"></i> Cancelar Edição
+                </a>
+            </div>
+            <div style="padding: 1.5rem;">
+                <form th:action="${modo == 'editar'} ? @{/cargos/atualizar/{id}(id=${cargoForm.id})} : @{/cargos}"
+                      th:object="${cargoForm}"
+                      method="post">
+                    <input type="hidden" th:field="*{id}" th:if="${modo == 'editar'}">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="cargoNome"><i class="bi bi-briefcase"></i> Nome do Cargo *</label>
+                            <input type="text" id="cargoNome" th:field="*{nome}" class="form-control" placeholder="Ex: Inspetor de Qualidade" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="cargoDepto"><i class="bi bi-building"></i> Departamento / Setor *</label>
+                            <input type="text" id="cargoDepto" th:field="*{departamento}" class="form-control" placeholder="Ex: Qualidade / SESMT" required>
+                        </div>
+                    </div>
+                    <div style="display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 1rem;">
+                        <a th:if="${modo == 'editar'}" th:href="@{/cargos}" class="btn btn-secondary">Cancelar</a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check2-circle"></i>
+                            <span th:text="${modo == 'editar' ? 'Atualizar Cargo' : 'Salvar Cargo'}">Salvar Cargo</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Tabela com cargos salvos no banco -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title"><i class="bi bi-list-check"></i> Cargos Cadastrados</h3>
+                <span style="font-size: 0.85rem; color: #64748b;">
+                    Total: <strong th:text="${#lists.size(cargos)}">0</strong> cargo(s)
+                </span>
+            </div>
+
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th># ID</th>
+                            <th>Cargo / Função</th>
+                            <th>Departamento / Setor</th>
+                            <th style="text-align: right;">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="cg : ${cargos}">
+                            <td><strong th:text="'#' + ${cg.id}">#1</strong></td>
+                            <td style="font-weight: 600;" th:text="${cg.nome}"></td>
+                            <td><span class="badge" style="background: #eff6ff; color: #1d4ed8;" th:text="${cg.departamento}"></span></td>
+                            <td>
+                                <div class="actions-cell" style="justify-content: flex-end;">
+                                    <a th:href="@{/cargos/detalhes/{id}(id=${cg.id})}" class="btn btn-secondary btn-sm" title="Ver Detalhes">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <a th:href="@{/cargos/editar/{id}(id=${cg.id})}" class="btn btn-secondary btn-sm" title="Editar Cargo">
+                                        <i class="bi bi-pencil-square" style="color: #2563eb;"></i>
+                                    </a>
+                                    <form th:action="@{/cargos/excluir/{id}(id=${cg.id})}" method="post" style="display: inline;"
+                                          th:onsubmit="return confirm('Deseja realmente excluir o cargo ' + [[${cg.nome}]] + '?')">
+                                        <button type="submit" class="btn btn-secondary btn-sm" title="Excluir Cargo">
+                                            <i class="bi bi-trash3" style="color: #ef4444;"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(cargos)}">
+                            <td colspan="4" style="text-align: center; padding: 2.5rem; color: #94a3b8;">
+                                <i class="bi bi-inbox" style="font-size: 2.5rem; display: block; margin-bottom: 0.5rem;"></i>
+                                Nenhum cargo cadastrado no banco.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>Sistema de Controle de Fichas de EPI</p>
+    </footer>
+
+    <script th:src="@{/js/script.js}"></script>
+</body>
+</html>

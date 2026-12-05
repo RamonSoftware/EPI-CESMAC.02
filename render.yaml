@@ -1,0 +1,9 @@
+# Blueprint do Render: cria o serviço web a partir do Dockerfile deste repositório.
+services:
+  - type: web
+    name: ficha-epi-cesmac
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /
+    autoDeploy: true

@@ -1,0 +1,6 @@
+**/target/
+banco/
+.git/
+.idea/
+.vscode/
+*.md

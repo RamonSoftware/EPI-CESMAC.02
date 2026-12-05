@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Sistema de Ficha EPI</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+</head>
+<body>
+
+    <header>
+        <div class="header-container">
+            <a th:href="@{/}" class="brand">
+                <div class="brand-icon">
+                    <i class="bi bi-shield-check"></i>
+                </div>
+                <div>
+                    <div class="brand-title">Ficha EPI</div>
+                    <div class="brand-subtitle">Segurança do Trabalho</div>
+                </div>
+            </a>
+            <nav>
+                <a th:href="@{/}" class="active"><i class="bi bi-speedometer2"></i> Início</a>
+                <a th:href="@{/fichas}"><i class="bi bi-card-checklist"></i> Fichas</a>
+                <a th:href="@{/fichas/novo}"><i class="bi bi-plus-circle"></i> Nova Ficha</a>
+                <a th:href="@{/equipamentos}"><i class="bi bi-tools"></i> Equipamentos</a>
+                <a th:href="@{/colaboradores}"><i class="bi bi-people"></i> Colaboradores</a>
+                <a th:href="@{/cargos}"><i class="bi bi-person-workspace"></i> Cargos</a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <!-- Banner Hero -->
+        <section class="hero-banner">
+            <h2>Gestão Integrada de Segurança e EPIs</h2>
+            <p>Controle de entrega e validade de EPIs com arquitetura modular (<code>epi-core</code> + <code>epi-web</code>) e banco relacional normalizado via JDBC.</p>
+            <div class="hero-actions">
+                <a th:href="@{/fichas/novo}" class="btn btn-light"><i class="bi bi-plus-lg"></i> Emitir Ficha de EPI</a>
+                <a th:href="@{/fichas}" class="btn btn-secondary" style="background: rgba(255,255,255,0.15); color: #fff; border-color: rgba(255,255,255,0.3);"><i class="bi bi-table"></i> Ver Listagem Completa</a>
+            </div>
+        </section>
+
+        <!-- Indicadores / Cards de Estatísticas das 4 Tabelas -->
+        <section class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon blue">
+                    <i class="bi bi-file-earmark-text"></i>
+                </div>
+                <div>
+                    <div class="stat-label">Total de Fichas (ficha_epi)</div>
+                    <div class="stat-value" th:text="${total}">0</div>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon green">
+                    <i class="bi bi-people"></i>
+                </div>
+                <div>
+                    <div class="stat-label">Colaboradores (colaborador)</div>
+                    <div class="stat-value" th:text="${totalColaboradores}">0</div>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon purple">
+                    <i class="bi bi-tools"></i>
+                </div>
+                <div>
+                    <div class="stat-label">Equipamentos (equipamento)</div>
+                    <div class="stat-value" th:text="${totalEquipamentos}">0</div>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon blue">
+                    <i class="bi bi-person-workspace"></i>
+                </div>
+                <div>
+                    <div class="stat-label">Cargos (cargo)</div>
+                    <div class="stat-value" th:text="${totalCargos}">0</div>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon green">
+                    <i class="bi bi-check-circle"></i>
+                </div>
+                <div>
+                    <div class="stat-label">Fichas Regulares</div>
+                    <div class="stat-value" th:text="${totalAtivos}">0</div>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon red">
+                    <i class="bi bi-exclamation-triangle"></i>
+                </div>
+                <div>
+                    <div class="stat-label">Fichas Vencidas</div>
+                    <div class="stat-value" th:text="${totalVencidos}">0</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Resumo por Categoria de EPI (Map<String, Integer>) -->
+        <section class="card" th:if="${fichasPorCategoria != null and !fichasPorCategoria.isEmpty()}">
+            <div class="card-header">
+                <h3 class="card-title"><i class="bi bi-pie-chart"></i> Distribuição de Fichas por Categoria de EPI</h3>
+            </div>
+            <div style="padding: 1.25rem 1.5rem; display: flex; flex-wrap: wrap; gap: 0.75rem;">
+                <span th:each="entrada : ${fichasPorCategoria}" class="badge" style="background: #eff6ff; color: #1d4ed8; padding: 0.45rem 0.9rem; font-size: 0.85rem;">
+                    <span th:text="${entrada.key}">Categoria</span>:
+                    <strong th:text="${entrada.value}">0</strong>
+                </span>
+            </div>
+        </section>
+
+        <!-- Tabela de Fichas Recentes -->
+        <section class="card">
+            <div class="card-header">
+                <h3 class="card-title"><i class="bi bi-clock-history"></i> Fichas Cadastradas Recentemente</h3>
+                <a th:href="@{/fichas}" class="btn btn-secondary btn-sm"><i class="bi bi-arrow-right"></i> Ver Todas</a>
+            </div>
+
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th># ID</th>
+                            <th>Colaborador</th>
+                            <th>Cargo</th>
+                            <th>Equipamento</th>
+                            <th>Validade</th>
+                            <th>Status</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="ficha : ${fichasRecentes}">
+                            <td><strong th:text="'#' + ${ficha.id}"></strong></td>
+                            <td th:text="${ficha.colaboradorNome}"></td>
+                            <td th:text="${ficha.cargoNome}"></td>
+                            <td th:text="${ficha.equipamentoNome}"></td>
+                            <td th:text="${ficha.validadeFormatada}"></td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${ficha.statusClasseCss}"
+                                      th:text="${ficha.statusDescricao}">
+                                </span>
+                            </td>
+                            <td>
+                                <a th:href="@{/fichas/detalhes/{id}(id=${ficha.id})}" class="btn btn-secondary btn-sm" title="Ver Detalhes">
+                                    <i class="bi bi-eye"></i> Ver
+                                </a>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(fichasRecentes)}">
+                            <td colspan="7" style="text-align: center; padding: 2rem; color: #94a3b8;">
+                                <i class="bi bi-inbox" style="font-size: 2rem; display: block; margin-bottom: 0.5rem;"></i>
+                                Nenhuma ficha cadastrada no banco de dados até o momento.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>Sistema de Controle de Fichas de EPI</p>
+    </footer>
+
+    <script th:src="@{/js/script.js}"></script>
+</body>
+</html>

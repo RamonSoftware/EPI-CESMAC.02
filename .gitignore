@@ -1,0 +1,22 @@
+# Compilação Maven
+target/
+*/target/
+
+# IDEs
+.idea/
+*.iml
+.vscode/
+*.classpath
+*.project
+.settings/
+
+# Banco de dados local (H2)
+banco/
+*.db
+*.mv.db
+*.trace.db
+
+# Logs e arquivos de sistema
+*.log
+.DS_Store
+Thumbs.db

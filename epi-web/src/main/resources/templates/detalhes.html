@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalhes da Ficha - Sistema de EPI</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+</head>
+<body>
+
+    <header>
+        <div class="header-container">
+            <a th:href="@{/}" class="brand">
+                <div class="brand-icon">
+                    <i class="bi bi-shield-check"></i>
+                </div>
+                <div>
+                    <div class="brand-title">Ficha EPI</div>
+                    <div class="brand-subtitle">Segurança do Trabalho</div>
+                </div>
+            </a>
+            <nav>
+                <a th:href="@{/}"><i class="bi bi-speedometer2"></i> Início</a>
+                <a th:href="@{/fichas}" class="active"><i class="bi bi-card-checklist"></i> Fichas</a>
+                <a th:href="@{/fichas/novo}"><i class="bi bi-plus-circle"></i> Nova Ficha</a>
+                <a th:href="@{/equipamentos}"><i class="bi bi-tools"></i> Equipamentos</a>
+                <a th:href="@{/colaboradores}"><i class="bi bi-people"></i> Colaboradores</a>
+                <a th:href="@{/cargos}"><i class="bi bi-person-workspace"></i> Cargos</a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <div class="page-header" style="max-width: 720px; margin: 0 auto 1.5rem auto;">
+            <div>
+                <h2 class="page-title">Ficha de EPI Individual</h2>
+                <p class="page-subtitle">Registro consultado via JOIN relacional no módulo <code>epi-core</code></p>
+            </div>
+            <a th:href="@{/fichas}" class="btn btn-secondary">
+                <i class="bi bi-arrow-left"></i> Voltar à Lista
+            </a>
+        </div>
+
+        <div class="detail-card">
+            <div class="detail-header">
+                <div>
+                    <span style="font-size: 0.85rem; color: #94a3b8; font-weight: 600;" th:text="'REGISTRO #' + ${ficha.id} + ' • ' + ${ficha.colaboradorMatricula}">#1</span>
+                    <h3 th:text="${ficha.colaboradorNome}">Nome do Colaborador</h3>
+                </div>
+                <div>
+                    <span class="badge"
+                          th:classappend="${ficha.statusClasseCss}"
+                          th:text="${ficha.statusDescricao}">
+                    </span>
+                </div>
+            </div>
+
+            <div class="detail-body">
+                <div class="detail-item">
+                    <span class="detail-label"><i class="bi bi-briefcase"></i> Cargo / Função</span>
+                    <span class="detail-value" th:text="${ficha.cargoNome}">-</span>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label"><i class="bi bi-shield"></i> Equipamento Fornecido</span>
+                    <span class="detail-value" th:text="${ficha.equipamentoNome}">-</span>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label"><i class="bi bi-calendar-event"></i> Data da Entrega</span>
+                    <span class="detail-value" th:text="${ficha.dataEntregaFormatada}">-</span>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label"><i class="bi bi-calendar-check"></i> Prazo de Validade</span>
+                    <span class="detail-value" th:text="${ficha.validadeFormatada}">-</span>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label"><i class="bi bi-tags"></i> Categoria do EPI</span>
+                    <span class="detail-value" th:text="${ficha.equipamentoCategoria}">-</span>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label"><i class="bi bi-info-circle"></i> Situação da Troca</span>
+                    <span class="detail-value" th:text="${ficha.statusSituacao}">-</span>
+                </div>
+            </div>
+
+            <div class="detail-footer">
+                <a th:href="@{/fichas}" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left"></i> Listagem
+                </a>
+                <div style="display: flex; gap: 0.5rem;">
+                    <a th:href="@{/fichas/editar/{id}(id=${ficha.id})}" class="btn btn-primary">
+                        <i class="bi bi-pencil-square"></i> Editar Ficha
+                    </a>
+                    <form th:action="@{/fichas/excluir/{id}(id=${ficha.id})}" method="post" style="display: inline;"
+                          th:onsubmit="return confirmarExclusao([[${ficha.colaboradorNome}]])">
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-trash3"></i> Excluir
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>Sistema de Controle de Fichas de EPI</p>
+    </footer>
+
+    <script th:src="@{/js/script.js}"></script>
+</body>
+</html>
