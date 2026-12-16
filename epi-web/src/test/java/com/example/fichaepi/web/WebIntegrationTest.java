@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.UUID;
@@ -16,12 +17,14 @@ import java.util.UUID;
 import static org.hamcrest.Matchers.containsString;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest
 @AutoConfigureMockMvc
+@WithMockUser(username = "admin@cesmac.com", roles = "USER")
 class WebIntegrationTest {
 
     static {
@@ -57,7 +60,7 @@ class WebIntegrationTest {
                 .andExpect(content().string(containsString("Cadastrar Nova Ficha")));
 
         // Erro: data inválida
-        mockMvc.perform(post("/fichas")
+        mockMvc.perform(post("/fichas").with(csrf())
                         .param("colaboradorId", "1")
                         .param("equipamentoId", "1")
                         .param("dataEntrega", "31/02/2026")
@@ -66,7 +69,7 @@ class WebIntegrationTest {
                 .andExpect(content().string(containsString("Data de entrega inválida")));
 
         // Erro: validade anterior à entrega
-        mockMvc.perform(post("/fichas")
+        mockMvc.perform(post("/fichas").with(csrf())
                         .param("colaboradorId", "1")
                         .param("equipamentoId", "1")
                         .param("dataEntrega", "15/06/2026")
@@ -76,7 +79,7 @@ class WebIntegrationTest {
 
         // Criar ficha válida
         int totalAntes = epiFacade.fichas().contarTotal();
-        mockMvc.perform(post("/fichas")
+        mockMvc.perform(post("/fichas").with(csrf())
                         .param("colaboradorId", "1")
                         .param("equipamentoId", "2")
                         .param("dataEntrega", "01/12/2026")
@@ -96,7 +99,7 @@ class WebIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Editar Ficha de EPI")));
 
-        mockMvc.perform(post("/fichas/atualizar/" + criada.getId())
+        mockMvc.perform(post("/fichas/atualizar/" + criada.getId()).with(csrf())
                         .param("colaboradorId", "1")
                         .param("equipamentoId", "2")
                         .param("dataEntrega", "01/12/2026")
@@ -109,7 +112,7 @@ class WebIntegrationTest {
                 .andExpect(status().isMethodNotAllowed());
 
         // POST exclui corretamente
-        mockMvc.perform(post("/fichas/excluir/" + criada.getId()))
+        mockMvc.perform(post("/fichas/excluir/" + criada.getId()).with(csrf()))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/fichas"));
 
@@ -124,13 +127,13 @@ class WebIntegrationTest {
     @Test
     void deveExecutarCrudDeCargoColaboradorEEquipamentoComProtecaoDeFk() throws Exception {
         // Tentar excluir cargo em uso (ID 1) -> redireciona com mensagemErro amigável
-        mockMvc.perform(post("/cargos/excluir/1"))
+        mockMvc.perform(post("/cargos/excluir/1").with(csrf()))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/cargos"))
                 .andExpect(flash().attributeExists("mensagemErro"));
 
         // CRUD Cargo
-        mockMvc.perform(post("/cargos")
+        mockMvc.perform(post("/cargos").with(csrf())
                         .param("nome", "Supervisor SESMT")
                         .param("departamento", "Segurança"))
                 .andExpect(status().is3xxRedirection());
@@ -143,13 +146,13 @@ class WebIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Supervisor SESMT")));
 
-        mockMvc.perform(post("/cargos/atualizar/" + cargoCriado.getId())
+        mockMvc.perform(post("/cargos/atualizar/" + cargoCriado.getId()).with(csrf())
                         .param("nome", "Supervisor SESMT")
                         .param("departamento", "Segurança Industrial"))
                 .andExpect(status().is3xxRedirection());
 
         // CRUD Colaborador vinculado ao novo cargo
-        mockMvc.perform(post("/colaboradores")
+        mockMvc.perform(post("/colaboradores").with(csrf())
                         .param("nome", "Marcos Oliveira")
                         .param("matricula", "MAT-7777")
                         .param("cargoId", String.valueOf(cargoCriado.getId())))
@@ -163,21 +166,21 @@ class WebIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Marcos Oliveira")));
 
-        mockMvc.perform(post("/colaboradores/atualizar/" + colabCriado.getId())
+        mockMvc.perform(post("/colaboradores/atualizar/" + colabCriado.getId()).with(csrf())
                         .param("nome", "Marcos Oliveira Júnior")
                         .param("matricula", "MAT-7777")
                         .param("cargoId", String.valueOf(cargoCriado.getId())))
                 .andExpect(status().is3xxRedirection());
 
-        mockMvc.perform(post("/colaboradores/excluir/" + colabCriado.getId()))
+        mockMvc.perform(post("/colaboradores/excluir/" + colabCriado.getId()).with(csrf()))
                 .andExpect(status().is3xxRedirection());
 
         // Agora o cargo sem colaboradores pode ser excluído
-        mockMvc.perform(post("/cargos/excluir/" + cargoCriado.getId()))
+        mockMvc.perform(post("/cargos/excluir/" + cargoCriado.getId()).with(csrf()))
                 .andExpect(status().is3xxRedirection());
 
         // CRUD Equipamento
-        mockMvc.perform(post("/equipamentos")
+        mockMvc.perform(post("/equipamentos").with(csrf())
                         .param("nome", "Bota Térmica")
                         .param("categoria", "Membros Inferiores")
                         .param("norma", "NR-6")
@@ -193,7 +196,7 @@ class WebIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Bota Térmica")));
 
-        mockMvc.perform(post("/equipamentos/atualizar/" + equipCriado.getId())
+        mockMvc.perform(post("/equipamentos/atualizar/" + equipCriado.getId()).with(csrf())
                         .param("nome", "Bota Térmica Reforçada")
                         .param("categoria", "Membros Inferiores")
                         .param("norma", "NR-6")
@@ -203,7 +206,7 @@ class WebIntegrationTest {
 
         assertTrue(epiFacade.equipamentos().buscarPorId(equipCriado.getId()).getValidadePadraoMeses() == 18);
 
-        mockMvc.perform(post("/equipamentos/excluir/" + equipCriado.getId()))
+        mockMvc.perform(post("/equipamentos/excluir/" + equipCriado.getId()).with(csrf()))
                 .andExpect(status().is3xxRedirection());
     }
 

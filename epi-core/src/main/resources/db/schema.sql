@@ -42,3 +42,21 @@ CREATE INDEX IF NOT EXISTS idx_colaborador_cargo ON colaborador (cargo_id);
 CREATE INDEX IF NOT EXISTS idx_ficha_colaborador ON ficha_epi (colaborador_id);
 CREATE INDEX IF NOT EXISTS idx_ficha_equipamento ON ficha_epi (equipamento_id);
 CREATE INDEX IF NOT EXISTS idx_ficha_validade ON ficha_epi (validade);
+
+-- ===================================================================
+-- AUTENTICAÇÃO: tabela de usuários e auditoria de ficha
+-- ===================================================================
+
+CREATE TABLE IF NOT EXISTS usuario (
+    id SERIAL PRIMARY KEY,
+    nome VARCHAR(150) NOT NULL,
+    email VARCHAR(150) NOT NULL UNIQUE,
+    senha_hash VARCHAR(255) NOT NULL,
+    criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+ALTER TABLE ficha_epi ADD COLUMN IF NOT EXISTS usuario_id INT;
+ALTER TABLE ficha_epi ADD CONSTRAINT IF NOT EXISTS fk_ficha_usuario
+    FOREIGN KEY (usuario_id) REFERENCES usuario (id) ON DELETE SET NULL;
+
+CREATE INDEX IF NOT EXISTS idx_ficha_usuario ON ficha_epi (usuario_id);
