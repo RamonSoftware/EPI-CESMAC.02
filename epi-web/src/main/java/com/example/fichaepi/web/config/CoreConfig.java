@@ -4,15 +4,18 @@ import com.example.fichaepi.core.dao.CargoDAO;
 import com.example.fichaepi.core.dao.ColaboradorDAO;
 import com.example.fichaepi.core.dao.EquipamentoDAO;
 import com.example.fichaepi.core.dao.FichaDAO;
+import com.example.fichaepi.core.dao.UsuarioDAO;
 import com.example.fichaepi.core.dao.jdbc.CargoJdbcDAO;
 import com.example.fichaepi.core.dao.jdbc.ColaboradorJdbcDAO;
 import com.example.fichaepi.core.dao.jdbc.EquipamentoJdbcDAO;
 import com.example.fichaepi.core.dao.jdbc.FichaJdbcDAO;
+import com.example.fichaepi.core.dao.jdbc.UsuarioJdbcDAO;
 import com.example.fichaepi.core.service.CargoService;
 import com.example.fichaepi.core.service.ColaboradorService;
 import com.example.fichaepi.core.service.EpiFacade;
 import com.example.fichaepi.core.service.EquipamentoService;
 import com.example.fichaepi.core.service.FichaService;
+import com.example.fichaepi.core.service.UsuarioService;
 import com.example.fichaepi.core.util.ConnectionFactory;
 import com.example.fichaepi.core.util.DatabaseInitializer;
 import org.springframework.context.annotation.Bean;
@@ -58,6 +61,11 @@ public class CoreConfig {
     }
 
     @Bean
+    public UsuarioDAO usuarioDAO(ConnectionFactory connectionFactory, DatabaseInitializer initializer) {
+        return new UsuarioJdbcDAO(connectionFactory);
+    }
+
+    @Bean
     public CargoService cargoService(CargoDAO cargoDAO) {
         return new CargoService(cargoDAO);
     }
@@ -75,6 +83,11 @@ public class CoreConfig {
     @Bean
     public FichaService fichaService(FichaDAO fichaDAO, ColaboradorDAO colaboradorDAO, EquipamentoDAO equipamentoDAO) {
         return new FichaService(fichaDAO, colaboradorDAO, equipamentoDAO);
+    }
+
+    @Bean
+    public UsuarioService usuarioService(UsuarioDAO usuarioDAO) {
+        return new UsuarioService(usuarioDAO);
     }
 
     @Bean

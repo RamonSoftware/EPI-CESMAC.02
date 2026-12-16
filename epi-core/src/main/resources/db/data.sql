@@ -50,3 +50,8 @@ INSERT INTO ficha_epi (colaborador_id, equipamento_id, data_entrega, validade) V
 ((SELECT id FROM colaborador WHERE matricula = 'MAT-1002'), (SELECT id FROM equipamento WHERE nome = 'Luva Isolante'), DATE '2026-03-10', DATE '2026-09-10'),
 ((SELECT id FROM colaborador WHERE matricula = 'MAT-1003'), (SELECT id FROM equipamento WHERE nome = 'Máscara de Solda'), DATE '2026-02-15', DATE '2027-02-15'),
 ((SELECT id FROM colaborador WHERE matricula = 'MAT-1004'), (SELECT id FROM equipamento WHERE nome = 'Botina de Segurança com Bico de Aço'), DATE '2025-11-05', DATE '2026-11-05');
+
+-- 5. Usuário administrador padrão (login: admin@cesmac.com / senha: admin123)
+-- O hash abaixo é BCrypt de "admin123" (gerado com BCryptPasswordEncoder do Spring Security).
+INSERT INTO usuario (nome, email, senha_hash) VALUES
+('Administrador', 'admin@cesmac.com', '$2a$12$IhCRLwMI74XkPpErw6kfUeG2DqklU82thGqEM3Qn36pACG8EBKesW');
