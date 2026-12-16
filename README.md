@@ -48,7 +48,7 @@ epi-cesmac/
 │       ├── main/
 │       │   ├── java/com/example/fichaepi/core/
 │       │   │   ├── MainConsole.java               # Cliente console consumindo epi-core
-│       │   │   ├── model/                         # EntidadeBase, StatusFicha, Cargo, Colaborador, Equipamento, FichaEpi
+│       │   │   ├── model/                         # EntidadeBase, StatusFicha, Cargo, Colaborador, Equipamento, FichaEpi, Usuario
 │       │   │   ├── dao/                           # GenericDAO<T> e interfaces específicas
 │       │   │   ├── dao/jdbc/                      # AbstractJdbcDAO<T> e implementações JDBC puro
 │       │   │   ├── service/                       # Regras de negócio, validações e EpiFacade
@@ -67,11 +67,11 @@ epi-cesmac/
         │   ├── java/com/example/fichaepi/web/
         │   │   ├── FichaEpiApplication.java
         │   │   ├── config/CoreConfig.java         # Declara os beans do epi-core no Spring
-        │   │   └── controller/                    # GlobalExceptionHandler + 4 controllers por entidade
+        │   │   └── controller/                    # GlobalExceptionHandler + 5 controllers (Auth + 4 entidades)
         │   └── resources/
         │       ├── application.properties
         │       ├── static/                        # CSS e JS
-        │       └── templates/                     # Telas Thymeleaf
+        │       └── templates/                     # Telas Thymeleaf (auth/login.html, auth/cadastro.html, etc.)
         └── test/java/com/example/fichaepi/web/    # Testes integrados com MockMvc
 ```
 
@@ -106,10 +106,18 @@ erDiagram
         text descricao
         int validade_padrao_meses "NOT NULL, CHECK > 0"
     }
+    USUARIO {
+        int id PK
+        varchar nome "NOT NULL"
+        varchar email UK "NOT NULL"
+        varchar senha_hash "NOT NULL"
+        timestamp criado_em
+    }
     FICHA_EPI {
         int id PK
         int colaborador_id FK "NOT NULL"
         int equipamento_id FK "NOT NULL"
+        int usuario_id FK "quem cadastrou"
         date data_entrega "NOT NULL"
         date validade "NOT NULL, CHECK >= data_entrega"
     }
@@ -117,6 +125,7 @@ erDiagram
     CARGO ||--o{ COLABORADOR : "possui"
     COLABORADOR ||--o{ FICHA_EPI : "recebe"
     EQUIPAMENTO ||--o{ FICHA_EPI : "consta em"
+    USUARIO ||--o{ FICHA_EPI : "cadastra"
 ```
 
 ---
@@ -199,10 +208,40 @@ O repositório já contém o [`Dockerfile`](Dockerfile) e o blueprint [`render.y
 
 ---
 
+## Autenticação e Segurança
+
+O sistema usa **Spring Security** com as seguintes características:
+
+- **Cadastro de usuário** (`/auth/cadastro`): valida nome, e-mail único e senha mínima de 6 caracteres
+- **Login** (`/auth/login`): autenticação por e-mail e senha
+- **Logout** (`/auth/logout`): encerra a sessão via POST com token CSRF
+- **Hash de senha**: BCrypt (`BCryptPasswordEncoder`) — senhas nunca são armazenadas em texto puro
+- **Proteção de rotas**: todas as rotas (exceto `/auth/**` e recursos estáticos) exigem autenticação
+- **Auditoria**: cada ficha de EPI registra o `usuario_id` de quem a cadastrou (chave estrangeira em `FICHA_EPI`)
+- **CSRF**: habilitado por padrão em todos os formulários POST (injetado automaticamente pelo Thymeleaf)
+
+### Credenciais de Teste
+
+O `data.sql` insere um usuário administrador padrão na primeira execução:
+
+| Campo | Valor |
+| :--- | :--- |
+| E-mail | `admin@cesmac.com` |
+| Senha | `admin123` |
+
+> Recomenda-se cadastrar um novo usuário em `/auth/cadastro` para testar o fluxo completo.
+
+---
+
 ## Rotas do Sistema (CRUD Completo)
 
 | Entidade | Rota | Método | Descrição |
 | :--- | :--- | :--- | :--- |
+| Auth | `/auth/login` | `GET` | Tela de login |
+| Auth | `/auth/login` | `POST` | Autentica usuário (form login) |
+| Auth | `/auth/cadastro` | `GET` | Formulário de cadastro de usuário |
+| Auth | `/auth/cadastro` | `POST` | Cadastra novo usuário (valida senha e e-mail único) |
+| Auth | `/auth/logout` | `POST` | Encerra sessão (requer CSRF) |
 | Dashboard | `/` | `GET` | Indicadores das 4 tabelas, resumo por categoria e 5 fichas recentes |
 | Fichas | `/fichas` | `GET` | Listagem de fichas (com parâmetro opcional `?busca=`) |
 | Fichas | `/fichas/novo` | `GET` | Formulário de emissão com seleção de colaborador e EPI |
